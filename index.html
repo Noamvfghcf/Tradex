@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TRADEX">
+<meta name="theme-color" content="#000000">
+<title>TRADEX</title>
+<style>
+:root{--bg:#000;--cd:#0f1411;--ln:#1c231e;--up:#22e07a;--dn:#ff4d5e;--mu:#8a948d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,system-ui,sans-serif}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.v{display:none;flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}.v.on{display:block}
+#ch.on{display:flex;flex-direction:column;padding:0}
+nav{display:flex;border-top:1px solid var(--ln);background:#050806;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mu);padding:9px 0 7px;font-size:10px}
+nav button b{display:block;font-size:19px;font-weight:400}nav button.on{color:var(--up)}
+input,textarea{width:100%;background:var(--cd);border:1px solid var(--ln);color:#fff;border-radius:12px;padding:12px 14px;font-size:16px;margin-bottom:8px}
+.chip{display:inline-block;background:var(--cd);border:1px solid var(--ln);color:#fff;border-radius:20px;padding:7px 14px;font-size:13px;margin:0 6px 6px 0}
+.chip.on{background:var(--up);border-color:var(--up);color:#000;font-weight:600}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:14px}
+.row{display:flex;align-items:center;padding:12px 4px;border-bottom:1px solid var(--ln)}
+.row .m{flex:1;min-width:0}.row .r{text-align:right}
+.s{font-weight:700;font-size:16}.sub{color:var(--mu);font-size:11px;margin-top:2px}
+.up{color:var(--up)}.dn{color:var(--dn)}.dim{color:var(--mu)!important}
+.warn{color:#ffb020;font-size:11px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+h2{margin:0 0 6px;font-size:22px}
+a{color:var(--up)}
+iframe{border:0;width:100%;background:#000}
+.star{font-size:20px;margin-right:12px;color:var(--mu)}.star.on{color:#ffc93c}
+</style></head><body>
+<div id="app">
+<div id="home" class="v on"></div>
+<div id="mk" class="v">
+ <div><span class="chip on" data-seg="cex">Cryptos</span><span class="chip" data-seg="dex">Meme coins / DEX</span></div>
+ <div id="cexp">
+  <input id="q" placeholder="🔍 Rechercher une crypto (BTC, PEPE…)" autocapitalize="characters">
+  <div id="fl"></div><div id="bd1"></div><div id="qa"></div><div id="cl"></div>
+ </div>
+ <div id="dexp" style="display:none">
+  <input id="dq" placeholder="🔍 Token, meme coin, adresse… (Entrée)" enterkeyhint="search" autocapitalize="none">
+  <div class="sub">Source DexScreener · actualisé toutes les 15 s (pas en WebSocket)</div><div id="dl"></div>
+ </div>
+</div>
+<div id="ch" class="v">
+ <div style="padding:10px"><input id="sq" placeholder="Symbole : NASDAQ:AAPL, EURUSD, GOLD… (Entrée)" autocapitalize="characters" enterkeyhint="go" style="margin:0"></div>
+ <div id="ivs" style="padding:0 10px"></div>
+ <iframe id="fr" style="flex:1"></iframe>
+ <div class="sub" style="padding:6px 10px">Widget TradingView gratuit. Le délai des actions/indices dépend de TradingView.</div>
+</div>
+<div id="nw" class="v">
+ <div><span class="chip on" data-nt="a">Actus</span><span class="chip" data-nt="y">YouTube</span><span class="chip" data-nt="x">X</span></div>
+ <div id="na"></div>
+ <div id="ny" style="display:none">
+  <input id="yl" placeholder="Colle un lien YouTube puis Entrée">
+  <iframe id="yf" style="aspect-ratio:16/9;border-radius:12px" allow="autoplay;fullscreen;picture-in-picture" allowfullscreen></iframe>
+  <p><a href="https://www.youtube.com/results?search_query=crypto+analyse+technique" target="_blank">Ouvrir YouTube (recherche analyses crypto) ›</a></p>
+  <p class="sub">Les lecteurs YouTube intégrés lisent les liens que tu colles ici. Ton compte, tes abonnements et la recherche s'ouvrent dans l'app YouTube.</p>
+ </div>
+ <div id="nx" style="display:none">
+  <p><a href="https://x.com/home" target="_blank">Ouvrir mon fil X ›</a><br><a href="https://x.com/search?q=%24BTC&f=live" target="_blank">Rechercher $BTC sur X ›</a></p>
+  <p class="sub">X interdit l'affichage de son fil dans d'autres applications : il s'ouvre dans l'app X, où tu es déjà connecté.</p>
+ </div>
+</div>
+<div id="jr" class="v"></div>
+<nav><button data-t="home" class="on"><b>⌂</b>Accueil</button><button data-t="mk"><b>▤</b>Markets</button><button data-t="ch"><b>📈</b>Charts</button><button data-t="nw"><b>☰</b>News</button><button data-t="jr"><b>✎</b>Journal</button></nav>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const f=p=>p>=1?p.toLocaleString('en-US',{maximumFractionDigits:2}):p>=1e-4?p.toFixed(5):(+p).toPrecision(4);
+const B=n=>n>=1e9?(n/1e9).toFixed(2)+' Md':n>=1e6?(n/1e6).toFixed(2)+' M':n>=1e3?(n/1e3).toFixed(1)+' k':Math.round(n||0);
+const ls=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}};
+let T={},st='CONNEXION',at=0,tab='home',fav=ls('fav',['BTCUSDT','ETHUSDT','SOLUSDT']),flt='Volume',seg='cex',sym='BINANCE:BTCUSDT',iv='60',durl=null,ws,tr=ls('tr',[]),side='LONG';
+const chg=x=>(x.p-x.o)/x.o*100;
+const pc=(v)=>`<span class="${st!='LIVE'?'dim':v>=0?'up':'dn'}">${v>=0?'▲ +':'▼ '}${v.toFixed(2)}%</span>`;
+const bd=()=>{const c=st=='LIVE'?'up':st=='STALE'?'warn':'dn';return `<div class="sub ${c}" style="font-weight:700">● ${st=='INTERROMPU'?'FLUX INTERROMPU':st}${at?' · '+new Date(at).toLocaleTimeString('fr-FR'):''} · Binance</div>`};
+
+// ---- Flux LIVE ----
+function conn(){
+ ws=new WebSocket('wss://stream.binance.com:9443/ws/!miniTicker@arr');
+ ws.onmessage=e=>{at=Date.now();for(const x of JSON.parse(e.data))if(x.s.endsWith('USDT'))T[x.s]={s:x.s,p:+x.c,o:+x.o,h:+x.h,l:+x.l,q:+x.q}};
+ ws.onclose=()=>{st='INTERROMPU';setTimeout(conn,2000)};
+ ws.onerror=()=>ws.close();
+}
+conn();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ws.readyState!==1){try{ws.close()}catch(e){}}});
+setInterval(()=>{
+ if(ws.readyState==1)st=!at?'CONNEXION':Date.now()-at>5000?'STALE':'LIVE';
+ if(tab=='home')home();if(tab=='mk'&&seg=='cex')cex();
+},1000);
+
+// ---- Navigation ----
+function go(t){tab=t;$$('.v').forEach(v=>v.classList.toggle('on',v.id==t));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+ if(t=='ch')loadChart();if(t=='jr')jr();if(t=='nw')news();if(t=='home')home();if(t=='mk')cex()}
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+function openChart(s,u){sym=s;durl=u||null;go('ch')}
+
+// ---- Accueil ----
+function home(){
+ const g=k=>T[k]&&{...T[k],c:chg(T[k])};const b=g('BTCUSDT');
+ const gn=Object.values(T).filter(x=>x.q>5e6).map(x=>({...x,c:chg(x)})).sort((a,b)=>b.c-a.c).slice(0,8);
+ const mini=k=>{const x=g(k);return x?`<div class="card" onclick="openChart('BINANCE:${k}')"><div class="sub">${k.replace('USDT','')}</div><div class="s ${st!='LIVE'?'dim':''}">$${f(x.p)}</div>${pc(x.c)}</div>`:''};
+ $('#home').innerHTML=`<div style="font-size:28px;font-weight:800;letter-spacing:1px">TRADE<span class="up">X</span></div>${bd()}`+
+ (!b?`<p class="sub" style="text-align:center;padding:30px">${st=='CONNEXION'?'Connexion au flux…':'Données indisponibles'}</p>`:
+ `<div class="card" style="margin-top:14px" onclick="openChart('BINANCE:BTCUSDT')"><div class="sub">Bitcoin · BTC</div><div class="${st!='LIVE'?'dim':''}" style="font-size:34px;font-weight:800">$${f(b.p)}</div>${pc(b.c)}</div>
+ <div class="grid">${mini('ETHUSDT')}${mini('SOLUSDT')}</div>
+ <div style="font-size:18px;font-weight:700;margin-top:10px">🔥 Top gagnants 24h <span class="sub">(vol. &gt; 5 M$)</span></div>`+
+ gn.map(x=>`<div class="row" onclick="openChart('BINANCE:${x.s}')"><div class="m s">${x.s.replace('USDT','')}</div><div class="${st!='LIVE'?'dim':''}" style="margin-right:14px">$${f(x.p)}</div>${pc(x.c)}</div>`).join(''))+
+ `<p class="sub" style="margin-top:20px">Application d'analyse uniquement : aucun ordre possible.</p>`;
+}
+
+// ---- Marchés ----
+$$('[data-seg]').forEach(c=>c.onclick=()=>{seg=c.dataset.seg;$$('[data-seg]').forEach(x=>x.classList.toggle('on',x==c));$('#cexp').style.display=seg=='cex'?'':'none';$('#dexp').style.display=seg=='dex'?'':'none';seg=='dex'?dex():cex()});
+$('#fl').innerHTML=['Volume','Favoris','Gagnants','Perdants'].map(k=>`<span class="chip ${k==flt?'on':''}" data-f="${k}">${k}</span>`).join('');
+$$('[data-f]').forEach(c=>c.onclick=()=>{flt=c.dataset.f;$$('[data-f]').forEach(x=>x.classList.toggle('on',x==c));cex()});
+$('#q').oninput=cex;
+function tfav(k){fav=fav.includes(k)?fav.filter(x=>x!=k):[...fav,k];localStorage.fav=JSON.stringify(fav);cex()}
+function cex(){
+ const q=$('#q').value.toUpperCase();
+ let a=Object.values(T).map(x=>({...x,c:chg(x),n:x.s.replace('USDT','')}));
+ if(q)a=a.filter(x=>x.n.includes(q));if(flt=='Favoris')a=a.filter(x=>fav.includes(x.s));
+ a.sort((x,y)=>flt=='Gagnants'?y.c-x.c:flt=='Perdants'?x.c-y.c:y.q-x.q);
+ $('#bd1').innerHTML=bd();
+ $('#qa').innerHTML=q?`<p><a href="#" onclick="openChart('${q}');return false">Ouvrir « ${q} » dans TradingView (actions, forex, indices) ›</a></p>`:'';
+ $('#cl').innerHTML=!a.length?`<p class="sub" style="text-align:center;padding:24px">${st=='CONNEXION'?'Connexion au flux…':'Données indisponibles'}</p>`:
+ a.slice(0,80).map(x=>`<div class="row"><span class="star ${fav.includes(x.s)?'on':''}" onclick="tfav('${x.s}')">★</span><div class="m" onclick="openChart('BINANCE:${x.s}')"><div class="s">${x.n}</div><div class="sub">Vol ${B(x.q)} $ · H ${f(x.h)} · B ${f(x.l)}</div></div><div class="r" onclick="openChart('BINANCE:${x.s}')"><div class="s ${st!='LIVE'?'dim':''}">$${f(x.p)}</div>${pc(x.c)}</div></div>`).join('');
+}
+let dt;
+$('#dq').onkeydown=e=>{if(e.key=='Enter'){e.target.blur();dex()}};
+async function dex(){
+ clearTimeout(dt);if(seg!='dex')return;
+ const q=$('#dq').value||'pepe';
+ try{const j=await(await fetch('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(q))).json();
+  $('#dl').innerHTML=(j.pairs||[]).slice(0,40).map(x=>{
+   const l=x.liquidity&&x.liquidity.usd,w=!l?'Liquidité inconnue':l<5e4?'Liquidité faible':'',h=x.priceChange&&x.priceChange.h24,t=x.txns&&x.txns.h24;
+   return `<div class="row" onclick="openChart('DEX','https://dexscreener.com/${x.chainId}/${x.pairAddress}?embed=1&theme=dark&trades=0&info=0')"><div class="m"><div class="s">${x.baseToken.symbol} <span class="sub">/${x.quoteToken.symbol} · ${x.chainId}</span></div><div class="sub">Liq ${B(l)} $ · Vol24 ${B(x.volume&&x.volume.h24)} $ · Tx ${t?t.buys+'↑ '+t.sells+'↓':'?'}</div>${w?`<div class="warn">⚠ ${w} — populaire ≠ sûr</div>`:''}</div><div class="r"><div class="s">$${x.priceUsd?f(+x.priceUsd):'—'}</div>${h!=null?pc(h):''}</div></div>`}).join('')||'<p class="sub">Aucun résultat</p>';
+ }catch(e){$('#dl').innerHTML='<p class="sub" style="text-align:center;padding:24px">Données DEX indisponibles</p>'}
+ dt=setTimeout(dex,15000);
+}
+
+// ---- Charts ----
+const IV=[['1','1m'],['5','5m'],['15','15m'],['60','1h'],['240','4h'],['D','1J'],['W','1S']];
+function loadChart(){
+ $('#ivs').innerHTML=durl?'':IV.map(([v,l])=>`<span class="chip ${v==iv?'on':''}" onclick="iv='${v}';loadChart()">${l}</span>`).join('');
+ const fr=$('#fr');
+ if(durl){fr.removeAttribute('srcdoc');fr.src=durl;return}
+ fr.removeAttribute('src');
+ fr.srcdoc=`<html><body style="margin:0;background:#000"><div id="c" style="height:100vh"></div><script src="https://s3.tradingview.com/tv.js"><\/script><script>new TradingView.widget({container_id:"c",autosize:true,symbol:${JSON.stringify(sym)},interval:"${iv}",theme:"dark",style:"1",locale:"fr",backgroundColor:"#000",allow_symbol_change:true,studies:["RSI@tv-basicstudies","MACD@tv-basicstudies","MASimple@tv-basicstudies"]});<\/script></body></html>`;
+}
+$('#sq').onkeydown=e=>{if(e.key=='Enter'&&e.target.value){e.target.blur();openChart(e.target.value.trim().toUpperCase())}};
+
+// ---- Actus / YouTube / X ----
+$$('[data-nt]').forEach(c=>c.onclick=()=>{$$('[data-nt]').forEach(x=>x.classList.toggle('on',x==c));['a','y','x'].forEach(k=>$('#n'+k).style.display=k==c.dataset.nt?'':'none')});
+$('#yl').onkeydown=e=>{if(e.key=='Enter'){const m=e.target.value.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);if(m){e.target.blur();$('#yf').src='https://www.youtube.com/embed/'+m[1]+'?playsinline=1'}else alert('Lien YouTube non reconnu')}};
+const FEEDS=[['CoinDesk','https://www.coindesk.com/arc/outboundfeeds/rss/'],['Cointelegraph','https://cointelegraph.com/rss']];
+async function news(){
+ try{
+  const all=await Promise.all(FEEDS.map(async([s,u])=>((await(await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u))).json()).items||[]).map(i=>({...i,s}))));
+  const it=all.flat().sort((a,b)=>new Date(b.pubDate)-new Date(a.pubDate)).slice(0,40);
+  const ago=d=>{const m=Math.round((Date.now()-new Date(d.replace(' ','T')+'Z'))/6e4);return m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`};
+  $('#na').innerHTML=it.map(i=>`<a href="${i.link}" target="_blank" style="text-decoration:none;color:#fff"><div class="row" style="display:block"><div style="font-weight:600">${i.title.replace(/</g,'&lt;')}</div><div class="sub">${i.s} · ${ago(i.pubDate)} · article de presse, non vérifié par TRADEX</div></div></a>`).join('');
+ }catch(e){$('#na').innerHTML='<p class="sub" style="text-align:center;padding:24px">Actualités indisponibles</p>'}
+}
+
+// ---- Journal ----
+function sv(){localStorage.tr=JSON.stringify(tr)}
+function jr(){
+ const w=tr.filter(t=>t.pnl>0),gp=w.reduce((a,t)=>a+t.pnl,0),gl=Math.abs(tr.filter(t=>t.pnl<=0).reduce((a,t)=>a+t.pnl,0));
+ const S=[['Trades',tr.length],['Win rate',tr.length?(w.length/tr.length*100).toFixed(1)+'%':'—'],['P&L',(gp-gl).toFixed(2)+' €'],['Profit factor',gl?(gp/gl).toFixed(2):gp?'∞':'—']];
+ const o=document.getElementById('form')?.style.display;
+ $('#jr').innerHTML=`<h2>Journal de trading</h2><div class="grid">${S.map(([a,b])=>`<div class="card"><div class="sub">${a}</div><div style="font-size:20px;font-weight:800">${b}</div></div>`).join('')}</div>
+ <span class="chip on" onclick="const e=document.getElementById('form');e.style.display=e.style.display=='none'?'':'none'">+ Nouveau trade</span>
+ <div id="form" class="card" style="display:${o||'none'};margin:8px 0">
+ <input id="ja" placeholder="Actif (BTC, AAPL…)"><div><span class="chip ${side=='LONG'?'on':''}" onclick="side='LONG';jr()">LONG</span><span class="chip ${side=='SHORT'?'on':''}" onclick="side='SHORT';jr()">SHORT</span></div>
+ <input id="je" placeholder="Prix d'entrée" inputmode="decimal"><input id="jx" placeholder="Prix de sortie" inputmode="decimal"><input id="jz" placeholder="Taille (quantité)" inputmode="decimal"><input id="jf" placeholder="Frais (€)" inputmode="decimal"><input id="js" placeholder="Stratégie"><textarea id="jn" rows="2" placeholder="Raisons / émotions / commentaires"></textarea>
+ <span class="chip on" onclick="jadd()">Enregistrer</span></div>`+
+ tr.map((t,i)=>`<div class="row"><div class="m"><div class="s">${t.a} <span class="sub">${t.side} · ${t.st}</span></div><div class="sub">${new Date(t.d).toLocaleDateString('fr-FR')} ${t.n}</div></div><div class="r">${pc(t.pct)}<div class="${t.pnl>=0?'up':'dn'}">${t.pnl.toFixed(2)} €</div><div class="sub" onclick="if(confirm('Supprimer ?')){tr.splice(${i},1);sv();jr()}">supprimer</div></div></div>`).join('')+
+ `<p class="sub">Données stockées sur ton iPhone (Safari). Les vider efface le journal.</p>`;
+}
+function jadd(){
+ const v=id=>document.getElementById(id).value,e=+v('je'),x=+v('jx'),z=+v('jz'),fe=+v('jf')||0,a=v('ja').toUpperCase();
+ if(!a||!e||!x||!z)return alert('Actif, entrée, sortie et taille requis');
+ const dlt=side=='LONG'?x-e:e-x;
+ tr.unshift({a,side,st:v('js'),n:v('jn'),pnl:dlt*z-fe,pct:dlt/e*100,d:new Date().toISOString()});sv();jr();
+}
+home();
+</script></body></html>
